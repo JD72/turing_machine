@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b1015" />
+    <meta name="description" content="Интерактивная 3D-лаборатория конечных автоматов и машины Тьюринга." />
+    <title>Правила, которые думают</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <a class="brand" href="#top"><span class="brand-mark">λ</span><span>ПРАВИЛА<span class="brand-light"> / МАШИНЫ</span></span></a>
+        <div class="top-meta"><span class="live-dot"></span> ИНТЕРАКТИВНАЯ МОДЕЛЬ</div>
+        <a class="top-link" href="#quiz">Тест <span>↘</span></a>
+      </header>
+      <main id="top">
+        <section class="hero">
+          <div class="hero-copy">
+            <div class="eyebrow"><span>01</span> МАЛЕНЬКАЯ МАШИНА — БОЛЬШАЯ ИДЕЯ</div>
+            <h1>Правила,<br /><em>которые думают.</em></h1>
+          </div>
+          <div class="hero-art" aria-hidden="true"><div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div><div class="hero-core">↗</div><span class="orbit-label label-a">СИМВОЛ</span><span class="orbit-label label-b">ШАГ</span><span class="orbit-label label-c">ОТВЕТ</span><i class="hero-particle p-a"></i><i class="hero-particle p-b"></i><i class="hero-particle p-c"></i></div>
+          <details class="intro-tip"><summary>Как смотреть</summary><p>Кружки — возможные состояния машины. Светящаяся метка идёт по правилам, а входные плитки под схемой показывают, что она читает.</p></details>
+        </section>
+
+        <section class="lab-section" id="lab">
+          <div class="section-heading"><div><div class="eyebrow"><span>02</span> ВЫБЕРИ МАШИНУ</div><h2>Запусти правило <span class="heading-arrow">↘</span></h2></div><details class="legend-disclosure"><summary>Что здесь происходит?</summary><p>Машина читает знак, следует стрелке и меняет состояние. Нажми на шаг, чтобы проследить весь путь.</p></details></div>
+          <div class="workspace">
+            <aside class="examples-panel">
+              <div class="panel-kicker">ТРИ МАЛЕНЬКИХ МИРА <span>↙</span></div>
+              <button class="example-card active" data-example="suffix" type="button"><span class="ex-icon">01</span><span class="ex-copy"><b>Найти хвост «01»</b><small>узнать, чем кончилась строка</small></span><span class="ex-arrow">↗</span></button>
+              <button class="example-card" data-example="even" type="button"><span class="ex-icon">½</span><span class="ex-copy"><b>Сосчитать чётность</b><small>две комнаты памяти</small></span><span class="ex-arrow">↗</span></button>
+              <button class="example-card" data-example="increment" type="button"><span class="ex-icon ex-icon-tm">＋</span><span class="ex-copy"><b>Прибавить единицу</b><small>головка и бесконечная лента</small></span><span class="ex-arrow">↗</span></button>
+              <details class="machine-note"><summary><span class="note-symbol">?</span><span>Автомат или Тьюринг?</span></summary><p>Автомат выбирает путь. Машина Тьюринга может ещё переписать плитку и сделать шаг назад.</p></details>
+            </aside>
+
+            <div class="simulator">
+              <div class="sim-topline"><div><span class="status-dot" id="statusDot"></span><span id="machineType">КОНЕЧНЫЙ АВТОМАТ</span></div><span class="sim-id" id="simId">01 / 03</span></div>
+              <div class="sim-title-row"><div><h3 id="exampleTitle">Последние два знака — 01</h3><p id="exampleDesc">Сможет ли машина поймать этот рисунок?</p></div><div class="alphabet-badge" id="alphabetBadge">{ 0, 1 }</div></div>
+              <div class="graph-wrap"><div id="graphCanvas" class="graph-canvas"></div><div class="graph-hint"><span class="drag-mark">⤢</span> Вращай сцену · приближай</div><div class="graph-legend"><span><i class="legend-circle"></i> место</span><span><i class="legend-ring"></i> финиш</span></div></div>
+              <div id="stepExplain" class="step-explain" aria-live="polite"><div id="processSequence" class="process-sequence"></div><p id="processSentence" class="process-sentence">Один шаг: прочитай плитку → следуй стрелке → смени состояние.</p></div>
+              <div id="tokenTrack" class="token-track" aria-label="Входные символы"></div>
+              <div class="input-area">
+                <div class="input-label"><label for="inputString">ТВОИ ПЛИТКИ</label><span id="inputHelp">0 и 1 · можно поменять</span></div>
+                <div class="input-row"><input id="inputString" autocomplete="off" spellcheck="false" maxlength="24" value="1101" aria-label="Входная строка" /><button id="runButton" class="run-button" type="button"><span>▶</span> Запустить</button></div>
+                <div id="tapeArea" class="tape-area" hidden></div>
+                <div class="playback"><div class="playback-controls"><button id="resetButton" class="icon-button" type="button" aria-label="Сбросить">↺</button><button id="stepButton" class="step-button" type="button">Шаг <span>→</span></button><button id="autoButton" class="icon-button auto-button" type="button" aria-label="Автоматическое воспроизведение">▷</button></div><div class="progress-wrap"><div class="progress-meta"><span id="stepLabel">ГОТОВ К СТАРТУ</span><span id="stepCount">0 / 4</span></div><div class="progress-track"><div id="progressBar"></div></div></div></div>
+                <div id="resultBox" class="result-box"><span class="result-mark">✳</span><span id="resultText">Нажми ▶ — следи за светящейся меткой.</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="idea-disclosures">
+            <details><summary><span>01</span> Состояние = память</summary><p>Не нужно помнить всю историю. Достаточно оказаться в нужной «комнате».</p></details>
+            <details><summary><span>02</span> Стрелка = правило</summary><p>Знак на плитке подсказывает, по какой стрелке идти дальше.</p></details>
+            <details><summary><span>03</span> Двойной ободок = ответ «да»</summary><p>Если вход закончился в таком месте, машина принимает строку.</p></details>
+          </div>
+        </section>
+
+        <section class="quiz-section" id="quiz">
+          <details class="quiz-disclosure"><summary><span class="eyebrow"><span>03</span> ТВОЯ ОЧЕРЕДЬ</span><b>Проверить догадку <span>＋</span></b></summary>
+            <div class="quiz-card" id="quizCard"><div class="quiz-progress"><span id="quizCounter">ВОПРОС 01 / 03</span><div class="quiz-dots"><i class="current"></i><i></i><i></i></div></div><h3 id="quizQuestion">Что хранит конечный автомат, пока читает строку?</h3><div id="quizAnswers" class="quiz-answers"></div><div class="quiz-feedback" id="quizFeedback" aria-live="polite"></div><button class="quiz-next" id="quizNext" type="button" disabled>Ответить <span>→</span></button></div>
+          </details>
+        </section>
+        <footer><a class="brand" href="#top"><span class="brand-mark">λ</span><span>ПРАВИЛА<span class="brand-light"> / МАШИНЫ</span></span></a><span>Смотри. Играй. Понимай.</span><a href="#top">↑</a></footer>
+      </main>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
