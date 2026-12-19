@@ -1,69 +1,182 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-theme="dark" data-language="ru">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0b1015" />
-    <meta name="description" content="Интерактивная 3D-лаборатория конечных автоматов и машины Тьюринга." />
-    <title>Правила, которые думают</title>
+    <meta name="theme-color" content="#0b1116" />
+    <meta name="description" content="Наглядная 3D-лаборатория конечных автоматов и машины Тьюринга: исполнитель, дорожки состояний, движущаяся лента и тест." />
+    <script>
+      (() => {
+        const root = document.documentElement;
+        let theme = 'dark';
+        let language = 'ru';
+        try {
+          const savedTheme = JSON.parse(localStorage.getItem('turing-lab:theme') || '"dark"');
+          const savedLanguage = JSON.parse(localStorage.getItem('turing-lab:language') || '"ru"');
+          if (savedTheme === 'light' || savedTheme === 'dark') theme = savedTheme;
+          if (savedLanguage === 'en' || savedLanguage === 'ru') language = savedLanguage;
+        } catch { /* Хранилище может быть недоступно — используем значения по умолчанию. */ }
+        root.dataset.theme = theme;
+        root.style.backgroundColor = theme === 'light' ? '#f4f7f5' : '#0b1116';
+        root.style.color = theme === 'light' ? '#172a25' : '#eaf2ee';
+        root.dataset.language = language;
+        root.lang = language;
+        document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#f4f7f5' : '#0b1116';
+      })();
+    </script>
+    <title>Увидь, как думает машина — 3D-лаборатория</title>
   </head>
   <body>
+    <a class="skip-link" href="#lab">Перейти к лаборатории</a>
     <div id="app">
       <header class="topbar">
-        <a class="brand" href="#top"><span class="brand-mark">λ</span><span>ПРАВИЛА<span class="brand-light"> / МАШИНЫ</span></span></a>
-        <div class="top-meta"><span class="live-dot"></span> ИНТЕРАКТИВНАЯ МОДЕЛЬ</div>
-        <a class="top-link" href="#quiz">Тест <span>↘</span></a>
-      </header>
-      <main id="top">
-        <section class="hero">
-          <div class="hero-copy">
-            <div class="eyebrow"><span>01</span> МАЛЕНЬКАЯ МАШИНА — БОЛЬШАЯ ИДЕЯ</div>
-            <h1>Правила,<br /><em>которые думают.</em></h1>
+        <a class="brand" href="#top" aria-label="Правила и машины — наверх"><span class="brand-mark">τ</span><span>ПРАВИЛА<span class="brand-light"> / МАШИНЫ</span></span></a>
+        <nav class="top-nav" aria-label="Основная навигация"><a href="#lab">Лаборатория</a><a href="#compare">Сравнение</a><a class="nav-quiz" href="#quiz"><span class="nav-quiz-label">Тест</span> <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14M19 5 5 19"/></svg></a></nav>
+        <div class="preferences" aria-label="Настройки интерфейса">
+          <button id="themeToggle" class="theme-toggle" type="button" aria-label="Включить светлую тему" aria-pressed="false" title="Включить светлую тему">
+            <svg class="ui-icon theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></svg>
+          </button>
+          <div class="language-switch" role="group" aria-label="Язык интерфейса">
+            <button type="button" data-lang="ru" lang="ru" aria-pressed="true">Ru</button>
+            <button type="button" data-lang="en" lang="en" aria-pressed="false">En</button>
           </div>
-          <div class="hero-art" aria-hidden="true"><div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div><div class="hero-core">↗</div><span class="orbit-label label-a">СИМВОЛ</span><span class="orbit-label label-b">ШАГ</span><span class="orbit-label label-c">ОТВЕТ</span><i class="hero-particle p-a"></i><i class="hero-particle p-b"></i><i class="hero-particle p-c"></i></div>
-          <details class="intro-tip"><summary>Как смотреть</summary><p>Кружки — возможные состояния машины. Светящаяся метка идёт по правилам, а входные плитки под схемой показывают, что она читает.</p></details>
+        </div>
+        <div class="top-progress" title="Завершённые примеры"><span id="topProgress">0 / 5</span><small>ПРИМЕРОВ</small></div>
+      </header>
+
+      <main id="top">
+        <section class="hero page-shell" aria-labelledby="heroTitle">
+          <div><div class="eyebrow"><span>3D</span> СМОТРИ · НАЖИМАЙ · ПОНИМАЙ</div><h1 id="heroTitle">Увидь, как <em>думает машина.</em></h1></div>
+          <div class="hero-actions">
+            <a class="primary-link" href="#lab"><span class="primary-link-label">Смотреть</span> <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7Z" fill="currentColor"/></svg></a>
+            <details class="hero-help popover-details"><summary>Как смотреть</summary><p>Следи за роботом, подсвеченной плиткой и золотым лучом. Нажимай на платформы и короткие заголовки, если нужна подсказка.</p></details>
+          </div>
         </section>
 
-        <section class="lab-section" id="lab">
-          <div class="section-heading"><div><div class="eyebrow"><span>02</span> ВЫБЕРИ МАШИНУ</div><h2>Запусти правило <span class="heading-arrow">↘</span></h2></div><details class="legend-disclosure"><summary>Что здесь происходит?</summary><p>Машина читает знак, следует стрелке и меняет состояние. Нажми на шаг, чтобы проследить весь путь.</p></details></div>
+        <nav class="visual-key page-shell" aria-label="Графические обозначения" data-accordion>
+          <details class="key-item popover-details"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="8" rx="3"/><path d="M8 11v7m8-7v7M4 14h2m12 0h2M9 18h6"/><circle cx="9" cy="7" r="1"/><circle cx="15" cy="7" r="1"/></svg><span>Исполнитель</span></summary><p>Где стоит робот, то состояние и «помнит» машина. Светящаяся точка на груди — его единственный слот памяти.</p></details>
+          <details class="key-item popover-details"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 12h8m-4-4v8"/></svg><span>Символ</span></summary><p>Плитка, которую видит машина. Глаз только читает. Золотая головка с карандашом может заменить символ.</p></details>
+          <details class="key-item popover-details"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="17" r="2"/><circle cx="19" cy="7" r="2"/><path d="M7 16 17 8m-5 0h5v5"/></svg><span>Дорожка</span></summary><p>Прочитанный символ выбирает дорожку. Робот проходит по ней в следующее состояние.</p></details>
+          <details class="key-item popover-details"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="6" height="10" rx="1"/><rect x="9" y="7" width="6" height="10" rx="1"/><rect x="15" y="7" width="6" height="10" rx="1"/><path d="M7 3v2m10-2v2"/></svg><span>Лента</span></summary><p>Ячейки хранят данные. Стрелки на рельсах показывают, куда может шагнуть головка.</p></details>
+        </nav>
+
+        <section class="lab-section page-shell" id="lab" aria-labelledby="labTitle">
+          <div class="section-heading"><h2 id="labTitle">Лаборатория</h2><div class="lab-progress"><span class="live-dot"></span><span id="labProgress">0 / 5</span></div></div>
           <div class="workspace">
-            <aside class="examples-panel">
-              <div class="panel-kicker">ТРИ МАЛЕНЬКИХ МИРА <span>↙</span></div>
-              <button class="example-card active" data-example="suffix" type="button"><span class="ex-icon">01</span><span class="ex-copy"><b>Найти хвост «01»</b><small>узнать, чем кончилась строка</small></span><span class="ex-arrow">↗</span></button>
-              <button class="example-card" data-example="even" type="button"><span class="ex-icon">½</span><span class="ex-copy"><b>Сосчитать чётность</b><small>две комнаты памяти</small></span><span class="ex-arrow">↗</span></button>
-              <button class="example-card" data-example="increment" type="button"><span class="ex-icon ex-icon-tm">＋</span><span class="ex-copy"><b>Прибавить единицу</b><small>головка и бесконечная лента</small></span><span class="ex-arrow">↗</span></button>
-              <details class="machine-note"><summary><span class="note-symbol">?</span><span>Автомат или Тьюринг?</span></summary><p>Автомат выбирает путь. Машина Тьюринга может ещё переписать плитку и сделать шаг назад.</p></details>
+            <aside class="examples-panel" aria-label="Примеры машин">
+              <div class="panel-kicker"><span class="panel-kicker-label">ПРИМЕРЫ</span><span>05</span></div>
+              <div id="exampleList"></div>
+              <details class="side-help popover-details"><summary>Как читать</summary><p>Глаз — читать. Карандаш — записать. Стрелки показывают сдвиг головки. Зелёный флажок — ответ «да».</p></details>
             </aside>
 
             <div class="simulator">
-              <div class="sim-topline"><div><span class="status-dot" id="statusDot"></span><span id="machineType">КОНЕЧНЫЙ АВТОМАТ</span></div><span class="sim-id" id="simId">01 / 03</span></div>
-              <div class="sim-title-row"><div><h3 id="exampleTitle">Последние два знака — 01</h3><p id="exampleDesc">Сможет ли машина поймать этот рисунок?</p></div><div class="alphabet-badge" id="alphabetBadge">{ 0, 1 }</div></div>
-              <div class="graph-wrap"><div id="graphCanvas" class="graph-canvas"></div><div class="graph-hint"><span class="drag-mark">⤢</span> Вращай сцену · приближай</div><div class="graph-legend"><span><i class="legend-circle"></i> место</span><span><i class="legend-ring"></i> финиш</span></div></div>
-              <div id="stepExplain" class="step-explain" aria-live="polite"><div id="processSequence" class="process-sequence"></div><p id="processSentence" class="process-sentence">Один шаг: прочитай плитку → следуй стрелке → смени состояние.</p></div>
-              <div id="tokenTrack" class="token-track" aria-label="Входные символы"></div>
-              <div class="input-area">
-                <div class="input-label"><label for="inputString">ТВОИ ПЛИТКИ</label><span id="inputHelp">0 и 1 · можно поменять</span></div>
-                <div class="input-row"><input id="inputString" autocomplete="off" spellcheck="false" maxlength="24" value="1101" aria-label="Входная строка" /><button id="runButton" class="run-button" type="button"><span>▶</span> Запустить</button></div>
-                <div id="tapeArea" class="tape-area" hidden></div>
-                <div class="playback"><div class="playback-controls"><button id="resetButton" class="icon-button" type="button" aria-label="Сбросить">↺</button><button id="stepButton" class="step-button" type="button">Шаг <span>→</span></button><button id="autoButton" class="icon-button auto-button" type="button" aria-label="Автоматическое воспроизведение">▷</button></div><div class="progress-wrap"><div class="progress-meta"><span id="stepLabel">ГОТОВ К СТАРТУ</span><span id="stepCount">0 / 4</span></div><div class="progress-track"><div id="progressBar"></div></div></div></div>
-                <div id="resultBox" class="result-box"><span class="result-mark">✳</span><span id="resultText">Нажми ▶ — следи за светящейся меткой.</span></div>
+              <div class="sim-topline"><div><span class="status-dot" id="statusDot"></span><span id="machineType">КОНЕЧНЫЙ АВТОМАТ</span></div><span class="sim-id" id="simId">01 / 05</span></div>
+              <div class="sim-title-row">
+                <div class="sim-heading"><h3 id="exampleTitle">Поймать хвост «01»</h3><details class="task-details popover-details"><summary>Задача</summary><p id="exampleDesc"></p></details></div>
+                <div class="alphabet-badge" id="alphabetBadge">{ 0, 1 }</div>
               </div>
+
+              <div class="graph-wrap">
+                <div id="graphCanvas" class="graph-canvas"></div>
+                <div id="sceneExplanation" class="scene-explanation" aria-hidden="true">
+                  <span id="sceneMeaningLabel">СЕЙЧАС · ПАМЯТЬ</span>
+                  <strong id="sceneMeaningText">Хвост не начат</strong>
+                  <span id="sceneRuleText" class="scene-rule" data-tone="next"><i></i>Фиолетовая стрелка — выбрано правило</span>
+                </div>
+                <div class="graph-toolbar">
+                  <button id="cameraReset" class="graph-tool" type="button" aria-label="Вернуть исходный ракурс" title="Вернуть исходный ракурс"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/><circle cx="12" cy="12" r="3"/></svg></button>
+                  <button id="rotationToggle" class="graph-tool" type="button" aria-pressed="false" aria-label="Автоматическое вращение" title="Автоматическое вращение"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.1 8a7 7 0 0 1 11.8-1L20 12M4 12l2.1 5a7 7 0 0 0 11.8-1"/></svg></button>
+                </div>
+                <div class="graph-hint" title="Перетаскивай для вращения · колесо для масштаба · платформа открывает подсказку">3D <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg></div>
+                <div class="graph-legend"><span><i class="legend-robot"></i><span class="legend-text">сейчас</span></span><span><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span class="legend-text">финиш</span></span></div>
+                <div id="webglFallback" class="webgl-fallback" hidden>3D недоступен, но пошаговая модель и тест продолжают работать.</div>
+              </div>
+
+              <div class="state-tools">
+                <details id="stateDetails" class="state-inspector popover-details">
+                  <summary><span>Состояние</span><strong id="inspectorLabel">q₀</strong></summary>
+                  <div class="state-popover"><h4 id="inspectorName"></h4><p id="inspectorNote"></p><button id="inspectorCurrent" type="button" hidden>К текущему</button></div>
+                </details>
+                <div id="stateShortcuts" class="state-shortcuts" aria-label="Открыть подсказку о состоянии"></div>
+              </div>
+
+              <div id="stepExplain" class="step-explain">
+                <div class="story-heading" aria-hidden="true"><span id="storyStep">ПЕРЕД ШАГОМ</span><span id="storyMemory"></span></div>
+                <div id="processSequence" class="process-sequence story-sequence" aria-hidden="true"></div>
+                <details class="rule-details popover-details"><summary>Формально</summary><p id="processSentence" class="process-sentence"></p></details>
+              </div>
+
+              <div class="input-deck">
+                <div class="input-area">
+                  <div class="input-main">
+                    <div class="input-label"><label for="inputString" id="inputLabel">ВХОД</label><span id="inputHelp">0, 1</span></div>
+                    <div class="input-row"><input id="inputString" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="24" value="1101" aria-describedby="inputHelp inputError" /><button id="runButton" class="run-button" type="button"><span aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z" fill="currentColor"/></svg></span><b>Запустить</b></button></div>
+                    <div id="inputError" class="input-error" role="alert" hidden></div>
+                    <div class="preset-row"><span class="preset-icon" title="Быстрые входы"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v10a3 3 0 0 0 3 3h11m-5-5 5 5-5 5"/></svg></span><div id="presetList" class="preset-list"></div></div>
+                  </div>
+                  <div class="playback">
+                    <div class="playback-controls" aria-label="Управление воспроизведением">
+                      <button id="resetButton" class="icon-button" type="button" aria-label="Сбросить" title="Сбросить"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8 8 0 1 1 1 8M4 9V4m0 5h5"/></svg></button>
+                      <button id="backButton" class="icon-button" type="button" aria-label="Шаг назад" title="Шаг назад" disabled><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>
+                      <button id="stepButton" class="step-button" type="button" aria-label="Шаг вперёд" title="Шаг вперёд"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+                      <button id="autoButton" class="icon-button auto-button" type="button" aria-label="Запустить автоматически" title="Запустить автоматически"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7Z" fill="currentColor"/></svg></button>
+                      <label class="speed-control" title="Скорость"><span class="sr-only">Скорость</span><select id="speedSelect" aria-label="Скорость воспроизведения"><option value="0.6">0,5×</option><option value="1" selected>1×</option><option value="1.8">2×</option></select></label>
+                    </div>
+                    <div class="progress-wrap"><div class="progress-meta"><span id="stepLabel" class="sr-only">ГОТОВ К СТАРТУ</span><span id="stepCount">0 / 4</span></div><div class="progress-track" role="progressbar" aria-label="Прогресс вычисления" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack"><div id="progressBar"></div></div></div>
+                  </div>
+                  <div id="resultBox" class="result-box"><span class="result-mark" id="resultMark" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M6 6l12 12M18 6 6 18"/></svg></span><strong id="resultShort" role="status" aria-live="polite">Готово</strong><details class="result-details popover-details"><summary>Почему?</summary><p id="resultText" aria-live="polite"></p></details></div>
+                </div>
+              </div>
+              <div id="trackAccessible" class="sr-only" aria-live="polite"></div>
             </div>
           </div>
-          <div class="idea-disclosures">
-            <details><summary><span>01</span> Состояние = память</summary><p>Не нужно помнить всю историю. Достаточно оказаться в нужной «комнате».</p></details>
-            <details><summary><span>02</span> Стрелка = правило</summary><p>Знак на плитке подсказывает, по какой стрелке идти дальше.</p></details>
-            <details><summary><span>03</span> Двойной ободок = ответ «да»</summary><p>Если вход закончился в таком месте, машина принимает строку.</p></details>
-          </div>
+
+          <details class="example-note popover-details"><summary>Что запомнить</summary><div class="example-note-content"><p id="exampleExplain"></p><small id="exampleAnalogy"></small><span id="exampleGoal"></span></div></details>
+          <noscript><p class="noscript-message">Для интерактивных примеров включи JavaScript.</p></noscript>
         </section>
 
-        <section class="quiz-section" id="quiz">
-          <details class="quiz-disclosure"><summary><span class="eyebrow"><span>03</span> ТВОЯ ОЧЕРЕДЬ</span><b>Проверить догадку <span>＋</span></b></summary>
-            <div class="quiz-card" id="quizCard"><div class="quiz-progress"><span id="quizCounter">ВОПРОС 01 / 03</span><div class="quiz-dots"><i class="current"></i><i></i><i></i></div></div><h3 id="quizQuestion">Что хранит конечный автомат, пока читает строку?</h3><div id="quizAnswers" class="quiz-answers"></div><div class="quiz-feedback" id="quizFeedback" aria-live="polite"></div><button class="quiz-next" id="quizNext" type="button" disabled>Ответить <span>→</span></button></div>
-          </details>
+        <section class="compare-section page-shell" id="compare" aria-labelledby="compareTitle">
+          <div class="section-heading"><h2 id="compareTitle">Автомат <span>≠</span> Тьюринг</h2><details class="big-idea popover-details"><summary>Главное отличие</summary><p>У обеих моделей есть состояния и правила. Тьюринг добавляет изменяемую ленту и движение головки в обе стороны.</p></details></div>
+          <div class="compare-visual">
+            <svg viewBox="0 0 480 300" role="img" aria-label="Автомат: глаз читает плитки только в одном направлении, карандаш запрещён">
+              <defs><marker id="arrow-a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#9df2cf"/></marker></defs>
+              <rect x="1" y="1" width="478" height="298" rx="24" class="compare-panel"/>
+              <text x="28" y="40" class="compare-label">АВТОМАТ</text>
+              <g class="compare-platform"><ellipse cx="308" cy="142" rx="48" ry="17"/><ellipse cx="408" cy="142" rx="48" ry="17"/><path d="M350 130h20" marker-end="url(#arrow-a)"/></g>
+              <g class="compare-robot" transform="translate(308 82)"><rect x="-22" y="0" width="44" height="34" rx="12"/><rect x="-26" y="32" width="52" height="42" rx="14"/><circle cx="-9" cy="16" r="3" class="robot-eye"/><circle cx="9" cy="16" r="3" class="robot-eye"/><circle cx="0" cy="52" r="6" class="robot-memory"/></g>
+              <g class="compare-eye" transform="translate(100 92)"><path d="M-34 0Q0-34 34 0Q0 34-34 0Z"/><circle cx="0" cy="0" r="10"/><path d="M0 28v52" class="beam"/></g>
+              <g class="compare-tiles"><rect x="38" y="190" width="54" height="54" rx="9"/><rect x="100" y="190" width="54" height="54" rx="9" class="current"/><rect x="162" y="190" width="54" height="54" rx="9"/><text x="65" y="226">1</text><text x="127" y="226">0</text><text x="189" y="226">1</text></g>
+              <path d="M226 217h48" class="compare-arrow" marker-end="url(#arrow-a)"/>
+              <g class="no-write" transform="translate(390 230)"><path d="M-20 16 12-16l12 12-32 32-14 2Z"/><path d="M-28-20 28 28"/></g>
+              <text x="308" y="274" class="compare-symbol">только вперёд</text>
+            </svg>
+            <svg viewBox="0 0 480 300" role="img" aria-label="Машина Тьюринга: золотая головка читает и перезаписывает ячейки, движение возможно в обе стороны">
+              <defs><marker id="arrow-b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#f6cf67"/></marker></defs>
+              <rect x="1" y="1" width="478" height="298" rx="24" class="compare-panel tm"/>
+              <text x="28" y="40" class="compare-label tm">ТЬЮРИНГ</text>
+              <g class="compare-robot" transform="translate(240 48)"><rect x="-22" y="0" width="44" height="34" rx="12"/><rect x="-26" y="32" width="52" height="42" rx="14"/><circle cx="-9" cy="16" r="3" class="robot-eye"/><circle cx="9" cy="16" r="3" class="robot-eye"/><circle cx="0" cy="52" r="6" class="robot-memory"/></g>
+              <g class="compare-head" transform="translate(240 128)"><path d="M-42 64V10h84v54M-48 10h96"/><circle cx="0" cy="28" r="10"/><path d="M0 40v42" class="beam"/><path d="M28-8 44-24" class="pencil"/></g>
+              <g class="compare-tiles tm"><rect x="38" y="190" width="54" height="54" rx="9"/><rect x="100" y="190" width="54" height="54" rx="9"/><rect x="162" y="190" width="54" height="54" rx="9"/><rect x="224" y="190" width="54" height="54" rx="9" class="current"/><rect x="286" y="190" width="54" height="54" rx="9"/><rect x="348" y="190" width="54" height="54" rx="9"/><rect x="364" y="206" width="22" height="22" rx="3" class="blank-symbol"/><text x="65" y="226">1</text><text x="127" y="226">0</text><text x="189" y="226">1</text><text x="251" y="226">0</text><text x="313" y="226">1</text></g>
+              <path d="M205 262h-70" class="compare-arrow tm" marker-end="url(#arrow-b)"/><path d="M275 262h70" class="compare-arrow tm" marker-end="url(#arrow-b)"/>
+              <text x="240" y="288" class="compare-symbol tm">в обе стороны</text>
+            </svg>
+          </div>
+          <div class="compare-disclosures" data-accordion><details><summary>Только читает</summary><ul><li>Двигается по входу в одну сторону.</li><li>Не меняет прочитанные плитки.</li><li>Помнит лишь текущее состояние.</li></ul></details><details><summary>Читает + пишет</summary><ul><li>Двигает головку влево и вправо.</li><li>Перезаписывает ячейки ленты.</li><li>Возвращается к ранним данным.</li></ul></details></div>
         </section>
-        <footer><a class="brand" href="#top"><span class="brand-mark">λ</span><span>ПРАВИЛА<span class="brand-light"> / МАШИНЫ</span></span></a><span>Смотри. Играй. Понимай.</span><a href="#top">↑</a></footer>
+
+        <details class="quiz-section page-shell" id="quiz">
+          <summary class="quiz-summary"><h2>Тест</h2><span>6 вопросов</span><span class="quiz-best" id="quizBest" hidden></span><i>+</i></summary>
+          <div class="quiz-layout">
+            <div class="quiz-card" id="quizCard">
+              <div class="quiz-progress"><span id="quizCounter">ВОПРОС 01 / 06</span><div class="quiz-dots" id="quizDots" aria-label="Прогресс теста"></div></div>
+              <div id="quizContent"><div class="quiz-topic" id="quizTopic"></div><h3 id="quizQuestion"></h3><div id="quizAnswers" class="quiz-answers"></div><div class="quiz-feedback" id="quizFeedback" aria-live="polite"></div><div class="quiz-actions"><span>Выбери один ответ</span><button class="quiz-next" id="quizNext" type="button" disabled>Продолжить <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div></div>
+              <div id="quizResult" class="quiz-result" hidden></div>
+            </div>
+            <details class="study-plan"><summary>Как учиться</summary><ol><li><span>1</span><p><b>Предскажи</b> результат до запуска.</p></li><li><span>2</span><p><b>Проследи</b> за роботом и головкой.</p></li><li><span>3</span><p><b>Вернись назад</b> и найди переломный шаг.</p></li></ol></details>
+          </div>
+        </details>
       </main>
+      <footer><a class="brand" href="#top"><span class="brand-mark">τ</span><span>ПРАВИЛА<span class="brand-light"> / МАШИНЫ</span></span></a><span>Графика прежде всего.</span><a href="#top" aria-label="Наверх"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></a></footer>
     </div>
     <script type="module" src="/src/main.js"></script>
   </body>
